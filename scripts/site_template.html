@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <script>
+    if (/\/index\.html$/.test(location.pathname)) {
+      location.replace(location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
+    }
+  </script>
+  <meta charset="UTF-8">
+  <title>@@TITLE@@</title>
+  <meta name="description" content="@@DESCRIPTION@@">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@@EXTRA_HEAD@@  <link rel="icon" href="@@BASE@@/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify-darklight-theme@3.2.0/dist/style.min.css">
+  <link rel="stylesheet" href="@@BASE@@/assets/reading-progress.css">
+  <link rel="stylesheet" href="@@BASE@@/assets/drive-sync.css">
+  <link rel="stylesheet" href="@@BASE@@/assets/novel.css">
+</head>
+<body>
+  <!-- 事前レンダリングした本文。docsify が起動すると同じ内容で置き換わる。 -->
+  <div id="app"><main><section class="content"><article class="markdown-section">
+@@CONTENT@@
+  </article></section></main></div>
+  <script>
+    // 下書きモード: ?draft=1 で入り、?draft=0 で抜ける。
+    var draftMode = false;
+    try {
+      var draftParam = new URLSearchParams(location.search).get('draft');
+      if (draftParam !== null) localStorage.setItem('genai-nobels-draft-mode', draftParam === '0' ? '' : '1');
+      draftMode = localStorage.getItem('genai-nobels-draft-mode') === '1';
+    } catch (e) {}
+
+    window.$docsify = {
+      name: '@@SITE_TITLE@@',
+      nameLink: '@@BASE@@/',
+      routerMode: 'history',
+      relativePath: true,
+      // basePath を使わないので、トップは homepage ではなく alias で差し替える。
+      alias: Object.assign({
+        '@@BASE@@/.+/(_sidebar(?:\\.draft)?\\.md)': '@@BASE@@/$1'
+      }, draftMode ? { '@@BASE@@/?': '@@BASE@@/README.draft.md' } : {}),
+      loadSidebar: draftMode ? '_sidebar.draft.md' : true,
+      loadFooter: '@@BASE@@/_footer.md',
+      subMaxLevel: 2,
+      auto2top: true,
+      topMargin: 64, // 見出しが上部のボタンに隠れないように
+      plugins: [function (hook) {
+        // scripts/generate_site.py の wrap_novel と同じ変換。
+        hook.afterEach(function (html, next) {
+          if (location.pathname.indexOf('@@BASE@@/books/') === 0) {
+            html = '<div class="novel">' + html.replace(/<p>(?=[「『（])/g, '<p class="talk">') + '</div>';
+          }
+          next(html);
+        });
+      }]
+    };
+
+    if (draftMode) {
+      var badge = document.createElement('button');
+      badge.id = 'draft-mode-badge';
+      badge.type = 'button';
+      badge.textContent = '下書き表示中 ✕';
+      badge.addEventListener('click', function () {
+        try { localStorage.removeItem('genai-nobels-draft-mode'); } catch (e) {}
+        location.href = location.pathname;
+      });
+      document.body.appendChild(badge);
+    }
+    window.readerProgressBasePath = '@@BASE@@';
+  </script>
+  <script src="@@BASE@@/assets/reading-progress.js"></script>
+  <script src="@@BASE@@/assets/drive-sync-config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="@@BASE@@/assets/drive-sync.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-darklight-theme@3.2.0/dist/index.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@alertbox/docsify-footer@1.0.0-0/dist/docsify-footer.min.js"></script>
+  <script>
+    // スマホでは、目次の項目を選んだらサイドバーを閉じる。
+    document.addEventListener('click', function (event) {
+      if (innerWidth <= 768 && event.target.closest && event.target.closest('.sidebar a')) {
+        document.body.classList.remove('close');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+/* 小説本文の組版とサイト全体の調整。 */
+:root { --novel-accent: #9a5140; }
+
+.sidebar-toggle,
+body.close .sidebar-toggle {
+  top: 0; bottom: auto; width: auto; padding: 14px 16px 14px 14px;
+  background-color: var(--novel-accent);
+  border-bottom-right-radius: 8px;
+}
+.sidebar-toggle span { background-color: #fff; }
+.sidebar { padding-top: 76px; }
+
+.novel {
+  max-width: 40em; margin: 0 auto;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Noto Serif CJK JP", serif;
+  line-height: 2;
+}
+.markdown-section .novel p { margin: 0 0 .35em; text-indent: 1em; line-height: 2; }
+.markdown-section .novel p.talk { text-indent: 0; }
+.markdown-section .novel p > em:only-child { display: block; text-indent: 0; }
+.markdown-section .novel h2 { margin: 5em 0 2em; line-height: 1.6; }
+.markdown-section .novel li p { text-indent: 0; }
+.markdown-section .novel hr { height: auto; margin: 2.4em 0; border: 0; background: none; text-align: center; }
+.markdown-section .novel hr::after { content: "＊"; opacity: .6; }
+
+@media (max-width: 768px) {
+  .markdown-section { max-width: 95%; }
+  .markdown-section h1:first-of-type { margin-top: 1.6em; }
+}
+
+#draft-mode-badge {
+  position: fixed; right: 16px; bottom: 16px; z-index: 30; padding: 6px 14px;
+  border: 0; border-radius: 6px; background: #b95c42; color: #fff;
+  font: inherit; font-size: 14px; cursor: pointer;
+}
